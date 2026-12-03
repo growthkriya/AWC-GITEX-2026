@@ -1,0 +1,27 @@
+# Composer dependencies
+/vendor/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Local lead data
+/awc-private-leads/
+leads.jsonl
+
+# Logs and temporary files
+*.log
+/tmp/
+/temp/
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test and coverage output
+.phpunit.cache/
+/coverage/

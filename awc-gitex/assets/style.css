@@ -289,6 +289,53 @@ p {
   box-shadow: 0 0 70px #3889fa26, inset 0 0 45px #4ba9ff0a;
 }
 
+.hero-network::before,
+.hero-network::after {
+  position: absolute;
+  z-index: -1;
+  inset: -10%;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.hero-network::before {
+  background:
+    radial-gradient(ellipse at 28% 32%, #50aaff35 0, transparent 38%),
+    radial-gradient(ellipse at 78% 68%, #86caff20 0, transparent 36%);
+  animation: hero-ambient-drift 15s ease-in-out infinite alternate;
+}
+
+.hero-network::after {
+  background: radial-gradient(ellipse at 50% 50%, transparent 34%, #70baff12 70%, transparent 76%);
+  animation: hero-ambient-pulse 8s ease-in-out infinite;
+}
+
+@keyframes hero-ambient-drift {
+  from {
+    transform: translate(-2%, -1%) scale(.96);
+    opacity: .55;
+  }
+
+  to {
+    transform: translate(2%, 1%) scale(1.06);
+    opacity: .9;
+  }
+}
+
+@keyframes hero-ambient-pulse {
+  0%,
+  100% {
+    transform: scale(.92);
+    opacity: .2;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: .65;
+  }
+}
+
 .network-grid {
   position: absolute;
   z-index: -1;
@@ -548,7 +595,7 @@ p {
 .client-slider-track {
   display: flex;
   width: max-content;
-  animation: client-marquee 52s linear infinite;
+  animation: client-marquee 30s linear infinite;
 }
 
 .client-logo-group {
@@ -566,11 +613,6 @@ p {
   }
 }
 
-.client-slider:hover .client-slider-track,
-.client-slider:focus-within .client-slider-track {
-  animation-play-state: paused;
-}
-
 .client-logo {
   display: flex;
   flex: 0 0 clamp(145px, 17vw, 190px);
@@ -578,9 +620,8 @@ p {
   align-items: center;
   justify-content: center;
   padding: 18px 24px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: transparent;
+  border: 0;
   scroll-snap-align: start;
 }
 
@@ -1325,12 +1366,15 @@ button:focus-visible {
     scroll-behavior: auto !important;
   }
 
-  .client-slider-viewport {
-    overflow-x: auto;
+  .client-slider-track {
+    width: 100%;
+    flex-wrap: wrap;
+    transform: none !important;
   }
 
-  .client-slider-track {
-    transform: none !important;
+  .client-logo-group:not([aria-hidden="true"]) {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 
   .client-logo-group[aria-hidden="true"] {
