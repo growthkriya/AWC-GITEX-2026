@@ -653,6 +653,24 @@ p {
   transform: translateX(-120%) skewX(-14deg);
 }
 
+.client-logo::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, #984dff88 0, transparent 40%),
+    radial-gradient(ellipse at 82% 44%, #4f80ff70 0, transparent 43%),
+    radial-gradient(ellipse at 52% 110%, #5142aa55 0, transparent 55%);
+  background-position: 0% 50%;
+  background-size: 180% 150%;
+  content: "";
+  opacity: .78;
+  pointer-events: none;
+  animation: client-logo-ambient 8s ease-in-out calc(var(--logo-index, 0) * -320ms) infinite alternate;
+  transition: opacity .4s ease;
+}
+
 .client-slider.is-visible .client-logo {
   opacity: 1;
   transform: none;
@@ -683,8 +701,18 @@ p {
   animation: client-logo-shine .85s ease-out;
 }
 
+.client-logo:hover::after {
+  opacity: 1;
+}
+
 .client-logo:hover img {
   transform: scale(1.06);
+}
+
+@keyframes client-logo-ambient {
+  to {
+    background-position: 100% 50%;
+  }
 }
 
 @keyframes client-logo-shine {
