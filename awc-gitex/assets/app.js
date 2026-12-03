@@ -28,8 +28,34 @@ const industries = [['▥', 'Manufacturing'], ['✚', 'Healthcare'], ['▤', 'Re
 const render = (id, items, fn) => { document.getElementById(id).innerHTML = items.map(fn).join('') }; const tile = (x, i) => `<article class="tile"><span class="num">${String(i + 1).padStart(2, '0')} /</span><h3>${x[0]}</h3><p>${x[1]}</p></article>`; render('tech-grid', tech, tile); render('use-grid', uses, tile); render('solution-grid', solutions, tile); render('cap-grid', caps, (x, i) => `<article class="tile cap-card"><img loading="lazy" src="assets/img/${x[2]}" alt="${x[0]} technology illustration"><div class="inside"><span class="num">0${i + 1} / CAPABILITY</span><h3>${x[0]}</h3><p>${x[1]}</p></div></article>`); render('industry-grid', industries, x => `<div class="tile"><span class="symbol" aria-hidden="true">${x[0]}</span>${x[1]}</div>`);
 const clientTrack = document.getElementById('client-track');
 if (clientTrack) {
-  const logoMarkup = clientLogos.map(client => `<li class="client-logo"><img src="${client.src}" alt="${client.name} logo"></li>`).join('');
+  const logoMarkup = clientLogos.map((client, index) => `<li class="client-logo" style="--logo-index:${index}"><img src="${client.src}" alt="${client.name} logo"></li>`).join('');
   clientTrack.innerHTML = `<ol class="client-logo-group">${logoMarkup}</ol><ol aria-hidden="true" class="client-logo-group">${logoMarkup}</ol>`;
+  const clientSlider = clientTrack.closest('.client-slider');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const logoObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        clientSlider.classList.add('is-visible');
+        logoObserver.disconnect();
+      }
+    }, { threshold: 0.15 });
+    logoObserver.observe(clientSlider);
+  } else {
+    clientSlider.classList.add('is-visible');
+  }
+}
+const globalMap = document.querySelector('.global-map');
+if (globalMap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if ('IntersectionObserver' in window) {
+    const mapObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        globalMap.classList.add('is-hq-focused');
+        mapObserver.disconnect();
+      }
+    }, { threshold: 0.25 });
+    mapObserver.observe(globalMap);
+  } else {
+    globalMap.classList.add('is-hq-focused');
+  }
 }
 const menu = document.querySelector('.menu'), nav = document.querySelector('nav'); menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', String(open)) }); nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false') }));
 const form = document.getElementById('lead-form'), status = document.getElementById('form-status'), submit = form.querySelector('button'); let successCloseTimer; form.addEventListener('submit', async e => { e.preventDefault(); submit.disabled = true; submit.textContent = 'Submitting…'; status.className = ''; status.textContent = ''; try { const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } }); const data = await res.json(); if (!res.ok || !data.ok) throw Error(data.message || 'Could not submit enquiry.'); status.textContent = data.message; form.reset(); if (leadDialog.open) { successCloseTimer = setTimeout(() => { if (leadDialog.open) leadDialog.close() }, 3500) } } catch (err) { status.className = 'error'; status.textContent = location.protocol === 'file:' ? 'Open this site through a PHP server to submit the form.' : (err.message.includes('JSON') || err.message === 'Failed to fetch' ? 'Unable to submit. Please try again or email dsales@awcsoftware.com.' : err.message) } finally { submit.disabled = Boolean(successCloseTimer); submit.textContent = 'Submit enquiry ↗' } });
